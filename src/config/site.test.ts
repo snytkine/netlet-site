@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ALL_RELEASES_URL,
+  APP_STORE_URL,
   DOWNLOADS,
   HERO_ANIMATION_SECONDS,
   HERO_BUBBLE_COLORS,
@@ -31,8 +32,12 @@ describe('DOWNLOADS', () => {
   it('offers Mac and Windows builds', () => {
     expect(DOWNLOADS.map((d) => d.platform)).toEqual(['mac', 'windows'])
   })
-  it('falls back to the latest releases page of the public site repository', () => {
-    for (const option of DOWNLOADS) expect(option.url).toBe(RELEASES_PAGE_URL)
+  it('gets the Mac version from the Mac App Store, in the store of any country', () => {
+    expect(DOWNLOADS[0]).toMatchObject({ source: 'app-store', url: APP_STORE_URL })
+    expect(APP_STORE_URL).toMatch(/^https:\/\/apps\.apple\.com\/app\/netlet-chat\/id6826196903\?/)
+  })
+  it('falls back to the latest releases page of the public site repository for Windows', () => {
+    expect(DOWNLOADS[1]).toMatchObject({ source: 'release', url: RELEASES_PAGE_URL })
     expect(RELEASES_PAGE_URL).toBe('https://github.com/snytkine/netlet-site/releases/latest')
   })
   it('points the release lookup and download links at the same repository', () => {

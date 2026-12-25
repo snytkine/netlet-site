@@ -5,7 +5,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Manual re-runs from the Actions tab; the `if` guards below still restrict them to main.
+  # Manual re-runs from the Actions tab, and release-published.yml after a release; the `if` guards below still restrict them to main.
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history: sitemap.xml gives the date each page was last changed.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           # Match the local dev environment (Node 24 / npm 11) that generates
@@ -35,8 +38,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      # GitHub Pages has no SPA fallback: serving index.html as 404.html makes deep links work.
-      - run: cp dist/index.html dist/404.html
+      # Writes an HTML file with the full text of every page, and 404.html, with the newest Windows
+      # installer and the release notes from GitHub; it stops when GitHub does not answer. Without its
+      # own file a page is served with status 404, and search engines leave it out.
+      - name: Generate the static HTML pages
+        run: npm run prerender
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # Tells search engines which pages there are and when each changed.
+      - name: Generate robots.txt and sitemap.xml
+        run: npm run sitemap
+      - name: Verify the static pages and the files for search engines are in the build
+        run: |
+          for file in index.html features.html use-cases/home.html manual.html manual/hosting-chats.html download.html release-notes.html support.html privacy.html 404.html robots.txt sitemap.xml .nojekyll CNAME; do
+            test -f "dist/$file" || { echo "dist/$file is missing"; exit 1; }
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -25,6 +25,21 @@
         if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0b1220';
       })();
     </script>
+    <noscript>
+      <style>
+        /* The static page without JavaScript: the menu is always open on small screens, and controls
+           that need JavaScript are hidden. The selectors are stronger than those of index.css, which
+           is loaded later. */
+        header .nav-toggle,
+        header .theme-toggle { display: none; }
+        header .nav { flex-wrap: wrap; }
+        @media (max-width: 1020px) {
+          header.site-header { position: static; }
+          header .site-header__inner { flex-wrap: wrap; padding-block: 12px; }
+          header .nav { display: flex; position: static; flex-flow: row wrap; padding: 0; border: 0; background: none; margin-left: 0; }
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

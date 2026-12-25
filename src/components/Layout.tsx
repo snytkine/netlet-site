@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { SITE_NAME } from '../config/site'
 import { NAV_ITEMS } from '../config/nav'
+import { useHydrated } from '../lib/useHydrated'
+import { usePageMetadata } from '../lib/usePageMetadata'
 import { useTheme, type Theme } from '../lib/useTheme'
 import GlassIcon from './GlassIcon'
 import MeshLogo from './MeshLogo'
@@ -62,17 +64,23 @@ function Header({ theme, onToggleTheme }: HeaderProps) {
   )
 }
 
-const YEAR = new Date().getFullYear()
+/**
+ * Reads the clock of the visitor's computer.
+ *
+ * @returns the current year
+ */
+const currentYear = (): number => new Date().getFullYear()
 
 /**
- * Site footer.
+ * Site footer. The static HTML has the year it was built; a page built last year then shows the new one.
  */
 function Footer() {
+  const year = useHydrated() ? currentYear() : __BUILD_YEAR__
   return (
     <footer className="site-footer">
       <div className="container site-footer__inner">
         <p>
-          © {YEAR} {SITE_NAME} chat. Messages stay on your local network.
+          © {year} {SITE_NAME} chat. Messages stay on your local network.
         </p>
       </div>
     </footer>
@@ -92,6 +100,7 @@ export interface LayoutProps {
  */
 export default function Layout({ children }: LayoutProps) {
   const { theme, toggleTheme } = useTheme()
+  usePageMetadata(useLocation().pathname)
   return (
     <>
       <a className="skip-link" href="#main">

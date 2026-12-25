@@ -4,9 +4,13 @@ import DownloadButtons from '../components/DownloadButtons'
 import UseCaseDiagram from '../components/UseCaseDiagram'
 import { FEATURES, USE_CASES, WHY_NETLET } from '../data/content'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { useHydrated } from '../lib/useHydrated'
 
 /** The three.js scene is loaded lazily so the page text renders immediately. */
 const HeroScene = lazy(() => import('../components/HeroScene'))
+
+/** Keeps the room of the 3D scene until it is loaded. */
+const heroPlaceholder = <div className="hero-scene" aria-hidden="true" />
 
 /**
  * Landing page: hero with 3D mesh, the main features, the reasons to use NetLet,
@@ -14,6 +18,8 @@ const HeroScene = lazy(() => import('../components/HeroScene'))
  */
 export default function Home() {
   useDocumentTitle()
+  // The scene needs WebGL, so the static HTML has the placeholder only.
+  const hydrated = useHydrated()
   return (
     <>
       <section className="hero">
@@ -35,9 +41,13 @@ export default function Home() {
             </div>
           </div>
           <div className="hero__visual">
-            <Suspense fallback={<div className="hero-scene" aria-hidden="true" />}>
-              <HeroScene />
-            </Suspense>
+            {hydrated ? (
+              <Suspense fallback={heroPlaceholder}>
+                <HeroScene />
+              </Suspense>
+            ) : (
+              heroPlaceholder
+            )}
           </div>
         </div>
       </section>

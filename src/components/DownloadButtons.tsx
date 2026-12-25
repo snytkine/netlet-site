@@ -1,5 +1,6 @@
 import { DOWNLOADS, detectPlatform } from '../config/site'
 import { formatSize } from '../lib/release'
+import { useHydrated } from '../lib/useHydrated'
 import { useLatestRelease } from '../lib/useLatestRelease'
 
 /** Props of {@link DownloadButtons}. */
@@ -12,21 +13,22 @@ interface DownloadButtonsProps {
  * Download buttons for each supported platform. The visitor's platform, when detected,
  * is listed first and highlighted.
  *
- * Each button first links to the releases page. Once GitHub reports the latest release, it links
- * straight to that platform's installer and the card shows the version, the file size and a link
- * to the SHA-256 checksum.
+ * The Mac button opens the Mac App Store. The Windows button links straight to the installer of the
+ * latest release, with the version, the file size and a link to the SHA-256 checksum; as long as no
+ * release is known, it links to the releases page.
  *
  * @param props - see {@link DownloadButtonsProps}
  */
 export default function DownloadButtons({ showStatus = false }: DownloadButtonsProps) {
-  const detected = detectPlatform(typeof navigator === 'undefined' ? '' : navigator.userAgent)
+  // The static HTML is the same for everybody, so the visitor's platform moves up after that.
+  const detected = useHydrated() ? detectPlatform(navigator.userAgent) : null
   const { loading, release } = useLatestRelease()
   const ordered = [...DOWNLOADS].sort((a, b) => Number(b.platform === detected) - Number(a.platform === detected))
   return (
     <>
       <ul className="download-list">
         {ordered.map((option) => {
-          const asset = release?.assets[option.platform]
+          const asset = option.source === 'release' ? release?.assets[option.platform] : undefined
           return (
             <li key={option.platform} className="download-card">
               <a
@@ -56,8 +58,8 @@ export default function DownloadButtons({ showStatus = false }: DownloadButtonsP
       </ul>
       {showStatus && !loading && !release && (
         <p className="download-note" role="status">
-          Could not check for the latest version. The buttons open the releases page, where you can pick the file for your
-          computer.
+          Could not check for the latest version. The Windows button opens the releases page, where you can pick the
+          installer.
         </p>
       )}
     </>
