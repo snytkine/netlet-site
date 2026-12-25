@@ -12,8 +12,10 @@ import { minifyIndexHtml, obfuscateAppChunks } from './build/plugins.ts'
  *
  * `base` is the site root because the site is served from the custom domain https://netlet.app/.
  */
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
+  // The static pages and the browser must agree on it; see the footer in Layout.tsx.
+  define: { __BUILD_YEAR__: String(new Date().getFullYear()) },
   build: {
     chunkSizeWarningLimit: 700, // three.js is lazy loaded and inherently large
     sourcemap: false,
@@ -29,7 +31,8 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), minifyIndexHtml(), obfuscateAppChunks()],
+  // The build for Node only renders the static pages (build/prerender.ts) and is never published.
+  plugins: [react(), ...(isSsrBuild ? [] : [minifyIndexHtml(), obfuscateAppChunks()])],
   test: {
     environment: 'jsdom',
     globals: false,
@@ -42,4 +45,4 @@ export default defineConfig({
       reporter: ['text', 'html'],
     },
   },
-})
+}))

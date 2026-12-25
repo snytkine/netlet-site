@@ -1,0 +1,23 @@
+# Rebuilds the website when a release changes, so its static release notes and the Windows download are
+# those of the newest version.
+#
+# Drafts do not start it. The site is deployed from main only, so this starts the deploy workflow on main
+# and does not build anything itself. It needs no token of its own.
+name: Rebuild the site after a release
+
+on:
+  release:
+    types: [published, edited, unpublished, deleted]
+
+permissions:
+  # Starting a workflow.
+  actions: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the deployment
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

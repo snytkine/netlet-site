@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import DownloadButtons from '../components/DownloadButtons'
-import { ALL_RELEASES_URL } from '../config/site'
+import { ALL_RELEASES_URL, APP_STORE_NAME, APP_STORE_URL } from '../config/site'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 /**
- * Download page with a button for each supported platform (Mac and Windows), notes for first
+ * Download page with a button for each supported platform (the Mac App Store and the Windows installer), notes for first
  * launch on each system, and a privacy statement. Small links under the buttons lead to the release
  * notes page and to the older releases on GitHub.
  */
@@ -26,9 +26,12 @@ export default function Download() {
         <h2 id="download-notes-heading">Before you install</h2>
         <ul>
           <li>
-            <strong>Mac:</strong> open the downloaded <code>.dmg</code> and drag NetLet to Applications. The app is signed
-            and notarized by Apple. The first time you start it, macOS asks to allow access to your local network:
-            choose Allow, or NetLet cannot find other people on your network.
+            <strong>Mac:</strong> install{' '}
+            <a href={APP_STORE_URL} rel="noreferrer">
+              {APP_STORE_NAME}
+            </a>{' '}
+            from the Mac App Store, which also keeps it up to date. The first time you start it, macOS asks to allow
+            access to your local network: choose Allow, or NetLet cannot find other people on your network.
           </li>
           <li>
             <strong>Windows:</strong> run the downloaded <code>-setup.exe</code>. The installer is not code-signed yet, so
@@ -36,16 +39,17 @@ export default function Download() {
             NetLet through the firewall on private networks when Windows asks.
           </li>
           <li>
-            <strong>Check your download:</strong> each file has a SHA-256 checksum next to it. Compare it with{' '}
-            <code>shasum -a 256 &lt;file&gt;</code> on a Mac, or <code>Get-FileHash &lt;file&gt;</code> in PowerShell on
-            Windows.
+            <strong>Check the Windows download:</strong> the installer has a SHA-256 checksum next to it. Compare it with{' '}
+            <code>Get-FileHash &lt;file&gt;</code> in PowerShell.
           </li>
         </ul>
         <h2>Privacy</h2>
         <p>
-          NetLet only talks to computers on your own local network. It makes no connections to the Internet and collects
-          no data. The app does not check for updates: to update, download the new version from this page. This page
-          asks GitHub for the latest version number when it opens, and the release notes page asks GitHub for the notes.
+          Your chats only travel between computers on your own local network, and NetLet collects no data. The Mac App
+          Store version makes no connections to the Internet at all. The Windows version can ask GitHub whether a newer
+          version exists; you can turn this off in Settings. This page asks GitHub for the latest version number when it
+          opens, and the release notes page asks GitHub for the notes. More in the{' '}
+          <a href="/privacy.html">Privacy Policy</a>.
         </p>
       </section>
     </div>

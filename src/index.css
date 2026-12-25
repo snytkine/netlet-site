@@ -252,7 +252,9 @@ img, svg { max-width: 100%; }
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
   transition: background-color 0.25s ease;
 }
-.switch[aria-checked='true'] { background: var(--accent); }
+/* By the theme, not by aria-checked, which the static HTML cannot know, so the switch does not move
+   when React takes the page over. */
+:root[data-theme='dark'] .switch { background: var(--accent); }
 .switch__knob {
   position: absolute;
   top: 2px;
@@ -266,7 +268,7 @@ img, svg { max-width: 100%; }
     0 2px 6px rgba(0, 0, 0, 0.15);
   transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
-.switch[aria-checked='true'] .switch__knob { transform: translateX(18px); }
+:root[data-theme='dark'] .switch__knob { transform: translateX(18px); }
 
 /* Page transitions */
 .page-transition--enter { animation: page-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both; }

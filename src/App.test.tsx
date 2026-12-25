@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { APP_STORE_URL } from './config/site'
 import { MANUAL, USE_CASES } from './data/content'
 
 /** Renders the app at the given path. */
@@ -108,9 +109,10 @@ describe('routing', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'FAQs' })).toBeInTheDocument()
   })
 
-  it('renders the download page with Mac and Windows buttons', () => {
+  it('renders the download page with the Mac App Store and Windows buttons', () => {
     renderAt('/download')
-    expect(screen.getByRole('link', { name: 'Download for Mac' })).toHaveAttribute('href')
+    expect(screen.getByRole('link', { name: 'Get it on the Mac App Store' })).toHaveAttribute('href', APP_STORE_URL)
+    expect(screen.getByRole('link', { name: 'NetLet Chat' })).toHaveAttribute('href', APP_STORE_URL)
     expect(screen.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href')
   })
 
@@ -139,7 +141,7 @@ describe('routing', () => {
   it('lists the visitor’s detected platform first', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
     renderAt('/download')
-    const links = screen.getAllByRole('link', { name: /Download for/ })
+    const links = screen.getAllByRole('link', { name: /Download for|on the Mac App Store/ })
     expect(links[0]).toHaveTextContent('Windows')
     vi.restoreAllMocks()
   })
