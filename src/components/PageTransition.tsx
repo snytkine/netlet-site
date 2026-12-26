@@ -9,7 +9,8 @@ export interface PageTransitionProps {
 
 /**
  * Smooth page transition: animates the old page out, then swaps in the new page, scrolls to
- * the top and animates the new page in.
+ * the top and animates the new page in. The keyboard focus moves to `<main>`, because the link that
+ * was followed may be gone with the old page, and so screen readers continue at the new page.
  *
  * The router location runs ahead of the page on screen while the old page is leaving. Redirects
  * (`REPLACE` navigations such as `/manual` to its first section) are swapped in at once, so a
@@ -41,6 +42,7 @@ export default function PageTransition({ children }: PageTransitionProps) {
     if (event.target !== event.currentTarget || stage !== 'exit') return
     setDisplayed(location)
     window.scrollTo(0, 0)
+    event.currentTarget.closest('main')?.focus({ preventScroll: true })
   }
 
   return (

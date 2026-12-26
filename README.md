@@ -10,8 +10,8 @@ Built with React 19, TypeScript, Vite, React Router and three.js.
 | `npm run dev`      | Dev server at http://localhost:5173/ |
 | `npm run build`    | Type-check and build to `dist/`          |
 | `npm run build:static` | Build, then write the static pages, `sitemap.xml` and `robots.txt` |
-| `npm run lint`     | Oxlint                                   |
-| `npm test`         | Unit and component tests (Vitest)        |
+| `npm run lint`     | Oxlint and Stylelint                     |
+| `npm test`         | All tests (Vitest), with the HTML and accessibility checks; needs Google Chrome |
 | `npm run coverage` | Tests with coverage report               |
 
 ## Structure
@@ -47,6 +47,22 @@ without JavaScript and is found by search engines. React then takes the page ove
 - The first render in the browser must equal the static HTML. What only the browser knows (theme, system,
   current year) may be shown only after that; see `src/lib/useHydrated.ts`. `src/entry-server.test.tsx`
   checks this for every page.
+
+## HTML and accessibility checks
+
+`npm test` first builds the whole site into a temporary folder (`build/testSite.ts`). Then
+
+- `build/html.test.ts` validates every HTML file with html-validate (rules in `.htmlvalidate.json`);
+- `build/a11y.test.ts` opens every page in Google Chrome, light and dark, on a desktop and a 320 pixel wide
+  screen, and checks it with axe for WCAG 2.2 A and AA. It also tests focus, keyboard and contrast of controls.
+
+Automatic checks find only part of all accessibility problems. Try larger changes with the keyboard and a
+screen reader too.
+
+## Pre-commit hook
+
+`.githooks/pre-commit` runs `npm run lint` and `npm test` before every commit. `npm install` turns it on. To
+skip it once, use `git commit --no-verify`.
 
 ## Deployment (GitHub Pages)
 

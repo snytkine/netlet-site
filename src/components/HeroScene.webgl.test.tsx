@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -223,16 +224,17 @@ describe('HeroScene playback control', () => {
     expect(frames.isScheduled()).toBe(false)
   })
 
-  it('toggles with Enter and Space and ignores other keys', () => {
+  it('toggles with Enter and Space and ignores other keys', async () => {
     const frames = fakeFrames()
     render(<HeroScene durationSeconds={5} />)
     const button = screen.getByRole('button')
 
-    fireEvent.keyDown(button, { key: 'Tab' })
+    act(() => button.focus())
+    await userEvent.keyboard('a')
     expect(frames.isScheduled()).toBe(true)
-    fireEvent.keyDown(button, { key: 'Enter' })
+    await userEvent.keyboard('{Enter}')
     expect(frames.isScheduled()).toBe(false)
-    fireEvent.keyDown(button, { key: ' ' })
+    await userEvent.keyboard(' ')
     expect(frames.isScheduled()).toBe(true)
   })
 

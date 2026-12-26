@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
 import * as THREE from 'three'
 import { buildSceneLayout, lerpVec3, supportsWebGL } from '../lib/meshScene'
 import { BUBBLE_SIZE, createHeroAssets } from './heroModels'
@@ -48,7 +47,7 @@ interface HeroSceneProps {
  * @param props - Component props.
  */
 export default function HeroScene({ durationSeconds = HERO_ANIMATION_SECONDS }: HeroSceneProps) {
-  const hostRef = useRef<HTMLDivElement>(null)
+  const hostRef = useRef<HTMLElement>(null)
   const controlRef = useRef<PlaybackControl | null>(null)
   const reducedMotion = useReducedMotion()
   const [webgl] = useState(() => supportsWebGL())
@@ -236,31 +235,27 @@ export default function HeroScene({ durationSeconds = HERO_ANIMATION_SECONDS }: 
     }
   }, [webgl, reducedMotion, durationSeconds])
 
-  /** Toggles playback when Enter or Space is pressed on the focused animation. */
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    controlRef.current?.toggle()
+  /** Remembers the element around the canvas, which is a button or a plain box. */
+  const setHost = (element: HTMLElement | null) => {
+    hostRef.current = element
   }
 
   if (!interactive) {
     return (
-      <div ref={hostRef} className="hero-scene" role="img" aria-label={SCENE_LABEL}>
+      <div ref={setHost} className="hero-scene" role="img" aria-label={SCENE_LABEL}>
         {!webgl && <StaticMesh />}
       </div>
     )
   }
 
   return (
-    <div
-      ref={hostRef}
+    <button
+      type="button"
+      ref={setHost}
       className="hero-scene hero-scene--interactive"
       data-playing={playing}
-      role="button"
-      tabIndex={0}
       aria-label={`${SCENE_LABEL}. ${playing ? 'Click to pause.' : 'Click to play.'}`}
       onClick={() => controlRef.current?.toggle()}
-      onKeyDown={onKeyDown}
     >
       {!playing && (
         <span className="hero-scene__play" aria-hidden="true">
@@ -269,7 +264,7 @@ export default function HeroScene({ durationSeconds = HERO_ANIMATION_SECONDS }: 
           </svg>
         </span>
       )}
-    </div>
+    </button>
   )
 }
 

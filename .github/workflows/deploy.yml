@@ -50,7 +50,7 @@ jobs:
         run: npm run sitemap
       - name: Verify the static pages and the files for search engines are in the build
         run: |
-          for file in index.html features.html use-cases/home.html manual.html manual/hosting-chats.html download.html release-notes.html support.html privacy.html 404.html robots.txt sitemap.xml .nojekyll CNAME; do
+          for file in index.html features.html use-cases/home.html manual.html manual/hosting-chats.html download.html release-notes.html support.html privacy.html google2d498fac98535128.html 404.html robots.txt sitemap.xml .nojekyll CNAME; do
             test -f "dist/$file" || { echo "dist/$file is missing"; exit 1; }
           done
       - uses: actions/configure-pages@v5
