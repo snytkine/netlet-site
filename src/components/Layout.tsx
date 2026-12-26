@@ -107,7 +107,7 @@ export default function Layout({ children }: LayoutProps) {
         Skip to content
       </a>
       <Header theme={theme} onToggleTheme={toggleTheme} />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         {children}
       </main>
       <Footer />

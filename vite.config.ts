@@ -36,12 +36,13 @@ export default defineConfig(({ isSsrBuild }) => ({
   test: {
     environment: 'jsdom',
     globals: false,
+    globalSetup: './build/testSite.ts',
     setupFiles: ['./src/test/polyfills.ts', './src/test/setup.ts'],
     css: false,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'build/**/*.ts'],
-      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}', 'build/**/*.test.ts', 'src/vite-env.d.ts'],
+      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}', 'build/**/*.test.ts', 'build/testSite.ts', 'src/vite-env.d.ts'],
       reporter: ['text', 'html'],
     },
   },

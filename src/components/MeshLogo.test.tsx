@@ -34,6 +34,17 @@ describe('MeshLogo', () => {
     expect(() => tick(performance.now() + 16)).not.toThrow()
   })
 
+  it('stops moving after five seconds, because it cannot be paused', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1)
+    render(<MeshLogo />)
+    const tick = raf.mock.calls[0][0]
+    tick(5900)
+    expect(raf).toHaveBeenCalledTimes(2)
+    tick(6000)
+    expect(raf).toHaveBeenCalledTimes(2)
+  })
+
   it('draws a single static frame when reduced motion is preferred', () => {
     const raf = vi.spyOn(window, 'requestAnimationFrame')
     vi.spyOn(window, 'matchMedia').mockReturnValue({

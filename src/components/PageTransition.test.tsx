@@ -46,6 +46,21 @@ describe('PageTransition', () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
+  it('moves the focus to the main element with the new page, not before', async () => {
+    render(
+      <MemoryRouter initialEntries={['/one']}>
+        <main tabIndex={-1}>
+          <PageTransition>{(location) => <Link to="/two">{location.pathname}</Link>}</PageTransition>
+        </main>
+      </MemoryRouter>,
+    )
+    const link = screen.getByRole('link')
+    await userEvent.click(link)
+    expect(link).toHaveFocus()
+    fireEvent.animationEnd(document.querySelector('.page-transition')!)
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
   it('ignores animations that end inside the page', async () => {
     const { content, page } = renderTransition()
     await userEvent.click(screen.getByRole('link', { name: 'go' }))

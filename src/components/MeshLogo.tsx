@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { LOGO_ANIMATION_SECONDS } from '../config/site'
 import { drawMesh } from '../lib/drawMesh'
 import { createMeshState, stepMesh } from '../lib/mesh'
 import { useReducedMotion } from '../lib/useReducedMotion'
@@ -16,7 +17,8 @@ export interface MeshLogoProps {
 
 /**
  * The NetLet logo: a small peer-to-peer mesh animated on an HTML canvas. Messages
- * (orange dots) travel between nodes. With reduced motion a static frame is drawn.
+ * (orange dots) travel between nodes for `LOGO_ANIMATION_SECONDS`, then the last frame stays. With
+ * reduced motion a static frame is drawn.
  */
 export default function MeshLogo({ size = 44, nodes = 5, packets = 4, className }: MeshLogoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -37,12 +39,13 @@ export default function MeshLogo({ size = 44, nodes = 5, packets = 4, className 
     if (reducedMotion) return
 
     let frame = 0
-    let last = performance.now()
+    const start = performance.now()
+    let last = start
     const tick = (now: number) => {
       stepMesh(state, (now - last) / 1000)
       last = now
       drawMesh(ctx, state, size, size)
-      frame = requestAnimationFrame(tick)
+      if (now - start < LOGO_ANIMATION_SECONDS * 1000) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)

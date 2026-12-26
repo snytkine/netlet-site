@@ -106,3 +106,9 @@ export function detectPlatform(userAgent: string): Platform | null {
   if (/macintosh|mac os x/i.test(userAgent)) return 'mac'
   return null
 }
+
+/**
+ * Seconds the logo in the header moves after a page is opened. It has no pause button, so by WCAG 2.2.2
+ * it may not move for more than five seconds.
+ */
+export const LOGO_ANIMATION_SECONDS = 5
