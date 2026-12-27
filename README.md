@@ -48,6 +48,14 @@ without JavaScript and is found by search engines. React then takes the page ove
   current year) may be shown only after that; see `src/lib/useHydrated.ts`. `src/entry-server.test.tsx`
   checks this for every page.
 
+## Google Analytics
+
+The deploy workflow passes the repository variable `GA_MEASUREMENT_ID` (**Settings → Secrets and variables →
+Actions → Variables**) to `npm run prerender`, which adds the Google tag to every HTML page
+(`build/analytics.ts`). Local and CI builds do not set it, so they have no analytics. Visits to further
+pages without a page load are counted by the GA4 setting **Enhanced measurement → Page views → Page changes
+based on browser history events**, which must stay on.
+
 ## HTML and accessibility checks
 
 `npm test` first builds the whole site into a temporary folder (`build/testSite.ts`). Then

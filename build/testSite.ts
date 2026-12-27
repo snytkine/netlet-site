@@ -32,7 +32,7 @@ export default async function setup(project: TestProject): Promise<() => void> {
     logLevel: 'silent',
     build: { outDir: folder, emptyOutDir: true },
   })
-  await prerender(folder, { fetch: sampleGitHub, token: '' })
+  await prerender(folder, { fetch: sampleGitHub, token: '', measurementId: '' })
   project.provide('siteFolder', folder)
   return () => rmSync(folder, { recursive: true, force: true })
 }

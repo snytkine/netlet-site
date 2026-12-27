@@ -4,7 +4,8 @@
  *
  *   npm run prerender
  *
- * Works without a token; `GITHUB_TOKEN` only raises GitHub's limit of requests.
+ * Works without a token; `GITHUB_TOKEN` only raises GitHub's limit of requests. With
+ * `GA_MEASUREMENT_ID` set, every page also gets Google Analytics.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -13,6 +14,7 @@ import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
 import type * as ServerEntry from '../src/entry-server.tsx'
 import type { ReleaseData } from '../src/lib/releaseData.ts'
+import { addAnalytics, analyticsTag } from './analytics.ts'
 
 const root = resolve(import.meta.dirname, '..')
 
@@ -27,6 +29,8 @@ export interface PrerenderOptions {
   wait?: (milliseconds: number) => Promise<unknown>
   /** GitHub token. */
   token?: string
+  /** Google Analytics measurement ID; empty for pages without analytics. */
+  measurementId?: string
 }
 
 /**
@@ -78,12 +82,15 @@ async function loadReleases(site: typeof ServerEntry, options: PrerenderOptions)
  *
  * @param folder - folder with the built app
  * @param options - see {@link PrerenderOptions}
- * @returns the number of pages and the release data they show
+ * @returns the number of pages, the release data they show, and the number of pages with analytics
  */
 export async function prerender(
   folder: string,
   options: PrerenderOptions = {},
-): Promise<{ count: number; data: ReleaseData }> {
+): Promise<{ count: number; data: ReleaseData; tracked: number }> {
+  const measurementId = (options.measurementId ?? process.env.GA_MEASUREMENT_ID ?? '').trim()
+  // Stops on a wrong ID before anything is written.
+  if (measurementId) analyticsTag(measurementId)
   const html = readFileSync(join(folder, 'index.html'), 'utf8')
   if (!html.includes('<div id="root"></div>')) {
     throw new Error('index.html has its text already. Run "npm run build:static" to start afresh.')
@@ -98,12 +105,15 @@ export async function prerender(
     writeFileSync(file, site.pageHtml(html, page, markup, data))
   }
   writeFileSync(join(folder, '404.html'), site.notFoundHtml(html, site.render('/404', null)))
-  return { count: site.PAGES.length, data }
+  // Last, so that it also reaches 404.html and the pages copied from public/.
+  const tracked = measurementId ? addAnalytics(folder, measurementId) : 0
+  return { count: site.PAGES.length, data, tracked }
 }
 
 if (import.meta.main) {
-  const { count, data } = await prerender(join(root, 'dist'))
+  const { count, data, tracked } = await prerender(join(root, 'dist'))
   process.stdout.write(`Wrote ${count} static pages and 404.html to dist, with version ${data.latest.version}.\n`)
+  process.stdout.write(tracked ? `Added Google Analytics to ${tracked} pages.\n` : 'No GA_MEASUREMENT_ID: no Google Analytics.\n')
   if (!data.latest.assets.windows) {
     // GitHub shows such a line on the page of the workflow run.
     process.stdout.write(`::warning::Version ${data.latest.version} has no Windows installer.\n`)

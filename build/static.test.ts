@@ -9,10 +9,12 @@ import { APP_STORE_URL } from '../src/config/site'
 import { readReleaseData } from '../src/lib/releaseData'
 import { pageFile, pageHtml } from '../src/lib/staticHtml'
 import { sampleGitHub, sampleReleaseData } from '../src/test/releases'
+import { analyticsTag } from './analytics'
 import { prerender } from './prerender'
 import { lastCommit, lastRelease, later, writeSearchFiles } from './sitemap'
 
 const root = resolve(import.meta.dirname, '..')
+const MEASUREMENT_ID = 'G-TEST123456'
 
 describe('the static site', () => {
   let folder = ''
@@ -40,12 +42,19 @@ describe('the static site', () => {
     expect(existsSync(join(folder, 'features.html'))).toBe(false)
   }, 30_000)
 
+  it('stops on a wrong measurement ID, before it writes anything', async () => {
+    await expect(prerender(folder, { fetch: sampleGitHub, measurementId: 'UA-1' })).rejects.toThrow('GA_MEASUREMENT_ID')
+    expect(existsSync(join(folder, 'features.html'))).toBe(false)
+  })
+
   it('writes a file for every page with its text, title, description and address', async () => {
     const fetch = vi.fn(sampleGitHub)
-    const { count } = await prerender(folder, { fetch, token: 'secret' })
+    const { count, tracked } = await prerender(folder, { fetch, token: 'secret', measurementId: ` ${MEASUREMENT_ID}\n` })
     await writeSearchFiles(folder)
     expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe('Bearer secret')
     expect(count).toBe(PAGES.length)
+    // Also 404.html, support.html and privacy.html.
+    expect(tracked).toBe(PAGES.length + 3)
     for (const page of PAGES) {
       const html = open(pageFile(page.path))
       expect(html.title, page.path).toBe(page.title)
@@ -58,11 +67,25 @@ describe('the static site', () => {
     }
   }, 30_000)
 
+  it('has Google Analytics once in the head of every page, but not in the file for Google', () => {
+    const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.html'))
+    expect(files).toHaveLength(PAGES.length + 4)
+    for (const file of files) {
+      const parts = read(file).split(analyticsTag(MEASUREMENT_ID))
+      if (file.startsWith('google')) {
+        expect(parts, file).toHaveLength(1)
+      } else {
+        expect(parts, file).toHaveLength(2)
+        expect(parts[1].startsWith('</head>'), file).toBe(true)
+      }
+    }
+  })
+
   it('links only to pages and files that exist', () => {
     const paths = new Set(PAGES.map((page) => page.path))
     for (const page of [...PAGES.map((p) => pageFile(p.path)), 'support.html', 'privacy.html', '404.html']) {
       const html = open(page)
-      for (const element of html.querySelectorAll('a[href^="/"], script[src], img[src], link[href^="/"]')) {
+      for (const element of html.querySelectorAll('a[href^="/"], script[src^="/"], img[src], link[href^="/"]')) {
         const target = element.getAttribute('src') ?? element.getAttribute('href') ?? ''
         expect(paths.has(target) || existsSync(join(folder, target)), `${page} links to ${target}`).toBe(true)
       }
