@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { FileSystemConfigLoader, HtmlValidate } from 'html-validate'
 import { describe, expect, inject, it } from 'vitest'
 import { PAGES } from '../src/config/pages'
+import { analyticsTag } from './analytics'
 
 const folder = inject('siteFolder')
 /** Proves to Google Search Console who owns the site. One line of text in Google's own format, not a page. */
@@ -40,6 +41,13 @@ describe('HTML', () => {
 
   it.each(files)('of %s is valid', async (file) => {
     expect(problems(await validator.validateFile(join(folder, file)))).toEqual([])
+  })
+
+  it('with Google Analytics is valid', async () => {
+    const html = readFileSync(join(folder, 'index.html'), 'utf8')
+    expect(html).not.toContain('analytics-consent')
+    const tagged = html.replace('</head>', () => `${analyticsTag('G-TEST123456')}</head>`)
+    expect(problems(await validator.validateString(tagged))).toEqual([])
   })
 
   it('that is broken is reported', async () => {

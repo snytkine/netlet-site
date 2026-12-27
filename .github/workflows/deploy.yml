@@ -45,6 +45,11 @@ jobs:
         run: npm run prerender
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Repository variable; adds Google Analytics to every page, used only after the visitor agrees.
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+      - name: Warn when the pages have no Google Analytics
+        if: vars.GA_MEASUREMENT_ID == ''
+        run: echo "::warning::The repository variable GA_MEASUREMENT_ID is not set, so the pages have no Google Analytics."
       # Tells search engines which pages there are and when each changed.
       - name: Generate robots.txt and sitemap.xml
         run: npm run sitemap

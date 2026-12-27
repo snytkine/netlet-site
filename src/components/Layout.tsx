@@ -82,6 +82,9 @@ function Footer() {
         <p>
           © {year} {SITE_NAME} chat. Messages stay on your local network.
         </p>
+        <p>
+          <a href="/privacy.html">Privacy and cookies</a>
+        </p>
       </div>
     </footer>
   )
