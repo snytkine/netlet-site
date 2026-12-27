@@ -111,8 +111,30 @@ describe('the question about analytics', () => {
   }, 30_000)
 
   it.each([
+    { viewport: { width: 640, height: 360 }, share: 0.25 },
+    { viewport: { width: 320, height: 640 }, share: 0.25 },
+  ])('leaves room on a phone, $viewport.width pixels wide, and never covers the open menu', async ({ viewport, share }) => {
+    await withPage({ viewport }, async (page) => {
+      await page.goto('/features', { waitUntil: 'networkidle' })
+      expect((await banner(page).boundingBox())!.height).toBeLessThanOrEqual(viewport.height * share)
+
+      await page.getByRole('button', { name: 'Open menu' }).click()
+      expect(await page.locator('.consent').isVisible()).toBe(false)
+      const links = page.getByRole('navigation', { name: 'Primary' }).getByRole('link')
+      expect(await links.count()).toBeGreaterThan(3)
+      // A trial click fails when something else is on top of the link.
+      for (const link of await links.all()) await link.click({ trial: true, timeout: 2_000 })
+
+      await links.last().click()
+      await page.waitForURL('**/download')
+      expect(await banner(page).isVisible()).toBe(true)
+    })
+  }, 30_000)
+
+  it.each([
     { colorScheme: 'light', viewport: { width: 1280, height: 800 } },
     { colorScheme: 'dark', viewport: { width: 320, height: 640 } },
+    { colorScheme: 'light', viewport: { width: 640, height: 360 } },
   ] as const)('is accessible with the $colorScheme theme, $viewport.width pixels wide', async (options) => {
     await withPage(options, async (page) => {
       for (const path of ['/features', '/privacy.html']) {

@@ -32,6 +32,20 @@
     }
     .consent button:hover { background: #1d4ed8; }
     .consent :focus-visible { outline: 3px solid #c2410c; outline-color: light-dark(#c2410c, #f97316); outline-offset: 2px; }
+    /* Compact on phones, upright or sideways. */
+    @media (max-width: 640px), (max-height: 480px) {
+      .consent { padding: 10px 16px; gap: 8px 16px; font-size: 0.875rem; line-height: 1.4; }
+      .consent button { min-width: 5.5rem; padding: 6px 14px; }
+      .consent span { display: none; }
+    }
+    @media (min-width: 480px) and (max-height: 480px) {
+      .consent { flex-wrap: nowrap; }
+    }
+    /* Never over the open menu, which is a dropdown up to this width (src/index.css). Still takes up its
+       room, so that makeRoom can measure it. */
+    @media (max-width: 1020px) {
+      :root:has(.nav-toggle[aria-expanded='true']) .consent { visibility: hidden; }
+    }
   `
 
   /** Reads the saved choice; a browser that blocks storage has none. */
@@ -120,7 +134,7 @@
     banner.tabIndex = -1
     banner.innerHTML = `
       <p>May we use Google Analytics to see how this website is used? It sets cookies and sends data about your
-        visit to Google. The NetLet app has no analytics. <a href="/privacy.html#website">Privacy policy</a></p>
+        visit to Google. <span>The NetLet app has no analytics.</span> <a href="/privacy.html#website">Privacy policy</a></p>
       <div><button type="button">Decline</button><button type="button">Accept</button></div>`
     const [decline, accept] = banner.querySelectorAll('button')
     decline.addEventListener('click', () => answer('denied'))
