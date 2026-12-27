@@ -45,7 +45,7 @@ describe('HTML', () => {
 
   it('with Google Analytics is valid', async () => {
     const html = readFileSync(join(folder, 'index.html'), 'utf8')
-    expect(html).not.toContain('googletagmanager')
+    expect(html).not.toContain('analytics-consent')
     const tagged = html.replace('</head>', () => `${analyticsTag('G-TEST123456')}</head>`)
     expect(problems(await validator.validateString(tagged))).toEqual([])
   })

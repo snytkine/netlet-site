@@ -51,8 +51,9 @@ without JavaScript and is found by search engines. React then takes the page ove
 ## Google Analytics
 
 The deploy workflow passes the repository variable `GA_MEASUREMENT_ID` (**Settings → Secrets and variables →
-Actions → Variables**) to `npm run prerender`, which adds the Google tag to every HTML page
-(`build/analytics.ts`). Local and CI builds do not set it, so they have no analytics. Visits to further
+Actions → Variables**) to `npm run prerender`, which adds `build/analytics-consent.js` to every HTML
+page (`build/analytics.ts`). That script shows a banner and loads Google Analytics only after the visitor
+accepts. The choice can be changed in `public/privacy.html`, which also describes the data; keep the two in step. Local and CI builds do not set it, so they have no analytics. Visits to further
 pages without a page load are counted by the GA4 setting **Enhanced measurement → Page views → Page changes
 based on browser history events**, which must stay on.
 

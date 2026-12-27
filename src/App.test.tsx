@@ -227,7 +227,7 @@ describe('navigation', () => {
   it('has no link to the website source in the footer', () => {
     renderAt('/')
     const footer = screen.getByRole('contentinfo')
-    expect(within(footer).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(footer).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/privacy.html'])
     expect(footer).not.toHaveTextContent(/GitHub/i)
   })
 })
